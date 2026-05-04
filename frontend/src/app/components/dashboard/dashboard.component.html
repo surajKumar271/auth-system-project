@@ -1,0 +1,80 @@
+<div class="dashboard-container">
+  <!-- Toast Notification -->
+  <div *ngIf="toastMessage" class="toast" [ngClass]="toastMessage.type">
+    {{ toastMessage.text }}
+  </div>
+
+  <nav class="navbar">
+    <div class="brand">My Secure App</div>
+    <div class="user-menu">
+      <span class="greeting" *ngIf="user">Hello, {{ user.username }} <span class="role-badge">{{ user.role }}</span></span>
+      <button class="btn btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <main class="content">
+    <div class="dashboard-grid">
+      <!-- Session Info Card -->
+      <div class="card session-card">
+        <h3>Session Information</h3>
+        <div class="session-details">
+          <p><strong>Status:</strong> <span [class.active]="authStatus">{{ authStatus ? 'Authenticated' : 'Expired' }}</span></p>
+          <p><strong>Role:</strong> {{ user?.role | titlecase }}</p>
+          <p *ngIf="dashboardData?.loginTime"><strong>Login Time:</strong> {{ dashboardData.loginTime }}</p>
+          <p *ngIf="tokenExpiry"><strong>Token Expiry:</strong> {{ tokenExpiry | date:'medium' }}</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-secondary" (click)="checkAuthStatus()">Check Status</button>
+          <button class="btn btn-primary" (click)="refreshToken()">Refresh Token</button>
+        </div>
+      </div>
+
+      <!-- Secure Data Card -->
+      <div class="card data-card">
+        <h3>Protected Data</h3>
+        <div *ngIf="error" class="error-alert">{{ error }}</div>
+        
+        <div *ngIf="isLoadingData" class="spinner-container">
+          <div class="spinner"></div>
+          <p>Loading secure data...</p>
+        </div>
+
+        <div *ngIf="dashboardData && !isLoadingData" class="data-preview">
+          <div class="message-box">
+            <p>{{ dashboardData.message }}</p>
+          </div>
+          <pre>{{ dashboardData | json }}</pre>
+        </div>
+      </div>
+
+      <!-- Admin Panel Card -->
+      <div class="card admin-card" *ngIf="user?.role === 'admin'">
+        <h3>Admin Control Panel</h3>
+        <div *ngIf="isAdminLoading" class="spinner-container">
+          <div class="spinner"></div>
+          <p>Loading admin data...</p>
+        </div>
+        
+        <div *ngIf="adminData && !isAdminLoading" class="admin-content">
+          <div class="message-box success">
+            <p>{{ adminData.message }}</p>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-value">{{ adminData.systemStats?.usersOnline }}</span>
+              <span class="stat-label">Users Online</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ adminData.systemStats?.serverUptime }}</span>
+              <span class="stat-label">Uptime</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ adminData.systemStats?.activeConnections }}</span>
+              <span class="stat-label">Connections</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
